@@ -23,19 +23,19 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-soft-mist">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between gap-4">
+        <div className="flex h-20 sm:h-22 items-center justify-between gap-6 xl:gap-8">
           {/* Logo & Brand Name Lockup */}
-          <a href="#" className="flex items-center gap-3 shrink-0 group">
+          <a href="#" className="flex items-center gap-3 shrink-0 group py-1">
             <Image
               src="/logo/tokyo_japneese_language_and_culture_institute_logo.png"
               alt="Tokyo Japanese Language & Culture Institute"
-              width={40}
-              height={40}
-              className="h-10 w-auto object-contain"
+              width={44}
+              height={44}
+              className="h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105"
               priority
             />
             <div className="flex flex-col">
-              <span className="font-montserrat font-bold text-base sm:text-lg text-tokyo-navy leading-tight whitespace-nowrap">
+              <span className="font-montserrat font-bold text-sm sm:text-base xl:text-lg text-tokyo-navy leading-tight whitespace-nowrap">
                 Tokyo Japanese Language
               </span>
               <span className="font-inter text-xs text-tokyo-navy/70 tracking-wide font-medium whitespace-nowrap">
@@ -44,22 +44,25 @@ export default function Header() {
             </div>
           </a>
 
-          {/* Desktop Navigation Bar (Single Horizontal Line) */}
-          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 shrink-0" aria-label="Main Navigation">
+          {/* Desktop Navigation Bar (Spacious layout) */}
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0" aria-label="Main Navigation">
             {navItems.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                className="font-inter text-xs xl:text-sm font-medium text-tokyo-navy/80 hover:text-japan-red transition-colors duration-150 whitespace-nowrap"
+                className="font-inter text-xs xl:text-sm font-medium text-tokyo-navy/85 hover:text-japan-red transition-colors duration-150 whitespace-nowrap px-1 py-2"
               >
                 {item.label}
               </a>
             ))}
 
+            {/* Divider */}
+            <div className="h-5 w-px bg-tokyo-navy/15 mx-1" />
+
             {/* Phone Number */}
             <a
               href={`tel:${phoneDisplay}`}
-              className="flex items-center gap-1.5 font-inter text-xs xl:text-sm font-semibold text-tokyo-navy hover:text-japan-red transition-colors whitespace-nowrap"
+              className="flex items-center gap-2 font-inter text-xs xl:text-sm font-bold text-tokyo-navy hover:text-japan-red transition-colors whitespace-nowrap px-1"
             >
               <Phone className="h-3.5 w-3.5 text-tokyo-navy" />
               <span>{phoneDisplay}</span>
@@ -70,7 +73,7 @@ export default function Header() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-japan-red px-3.5 py-2 text-xs xl:text-sm font-semibold text-white shadow-xs hover:bg-japan-red/90 transition duration-150 font-inter whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg bg-japan-red px-4 py-2.5 text-xs xl:text-sm font-semibold text-white shadow-xs hover:bg-japan-red/90 transition duration-150 font-inter whitespace-nowrap ml-1"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp Inquiry</span>

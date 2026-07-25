@@ -79,12 +79,16 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Contact Summary */}
+          {/* Col 3: Contact Summary & Leadership */}
           <div>
             <h4 className="font-montserrat font-bold text-sm text-white uppercase tracking-wider mb-4">
-              Campus Contact
+              Campus Contact &amp; Leadership
             </h4>
             <ul className="space-y-3 font-inter text-xs text-white/80">
+              <li className="pb-2 border-b border-white/10">
+                <span className="block text-heritage-gold font-semibold uppercase tracking-wider text-3xs">Managing Director</span>
+                <span className="font-montserrat font-bold text-sm text-white">Zeshan Haider</span>
+              </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-japan-red shrink-0 mt-0.5" />
                 <span>Kachehri Road, Opposite Honda Showroom, Sialkot, Pakistan</span>
@@ -107,6 +111,39 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
+
+            {/* Social Media Links */}
+            <div className="mt-4 pt-3 border-t border-white/10">
+              <span className="block font-montserrat text-xs font-semibold text-white/70 uppercase tracking-wider mb-2">
+                Follow Us
+              </span>
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://www.instagram.com/tokyojapaneseinstitute/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded bg-white/10 hover:bg-pink-600 text-white font-inter text-xs transition-colors"
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://web.facebook.com/profile.php?id=61592246558995"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded bg-white/10 hover:bg-blue-600 text-white font-inter text-xs transition-colors"
+                >
+                  Facebook
+                </a>
+                <a
+                  href="https://www.tiktok.com/@tokyojapaneseinsi?_r=1&_t=ZS-98Ks4M0h44N"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/30 text-white font-inter text-xs transition-colors"
+                >
+                  TikTok
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Col 4: Official Disclaimers & Policies */}

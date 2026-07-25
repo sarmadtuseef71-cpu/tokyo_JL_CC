@@ -1,4 +1,4 @@
-import { MapPin, Phone, Clock, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Clock, ExternalLink, User } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
 import WhatsAppIcon from "./WhatsAppIcon";
 
@@ -54,6 +54,24 @@ export default function LocationContact() {
                     </p>
                     <p className="font-inter text-sm text-tokyo-navy/70">
                       Sialkot, Punjab, Pakistan
+                    </p>
+                  </div>
+                </li>
+
+                {/* Director / Representative Contact */}
+                <li className="flex items-start gap-4">
+                  <div className="p-3 rounded-xl bg-soft-mist text-tokyo-navy shrink-0 mt-1">
+                    <User className="h-6 w-6 text-tokyo-navy" />
+                  </div>
+                  <div>
+                    <span className="block font-inter text-xs font-semibold text-tokyo-navy/50 uppercase tracking-wider">
+                      Managing Director / Founder
+                    </span>
+                    <p className="font-montserrat font-bold text-lg text-tokyo-navy mt-0.5">
+                      Zeshan Haider
+                    </p>
+                    <p className="font-inter text-xs text-tokyo-navy/60">
+                      Tokyo Japanese Language &amp; Culture Institute
                     </p>
                   </div>
                 </li>
@@ -114,6 +132,40 @@ export default function LocationContact() {
                     <p className="font-inter font-medium text-sm text-tokyo-navy mt-0.5">
                       Monday &ndash; Saturday (Contact desk for current batch timing schedules)
                     </p>
+                  </div>
+                </li>
+                {/* Social Media Links */}
+                <li className="flex items-start gap-4 pt-2 border-t border-soft-mist">
+                  <div>
+                    <span className="block font-inter text-xs font-semibold text-tokyo-navy/50 uppercase tracking-wider mb-2">
+                      Connect On Social Media
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href="https://www.instagram.com/tokyojapaneseinstitute/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 text-pink-600 font-inter text-xs font-semibold hover:bg-pink-100 transition-colors"
+                      >
+                        Instagram
+                      </a>
+                      <a
+                        href="https://web.facebook.com/profile.php?id=61592246558995"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 font-inter text-xs font-semibold hover:bg-blue-100 transition-colors"
+                      >
+                        Facebook
+                      </a>
+                      <a
+                        href="https://www.tiktok.com/@tokyojapaneseinsi?_r=1&_t=ZS-98Ks4M0h44N"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 text-gray-900 font-inter text-xs font-semibold hover:bg-gray-200 transition-colors"
+                      >
+                        TikTok
+                      </a>
+                    </div>
                   </div>
                 </li>
               </ul>
