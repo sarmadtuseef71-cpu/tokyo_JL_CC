@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tokyo-navy: #0B2A52;
+  --color-japan-red: #D71920;
+  --color-heritage-gold: #C89B3C;
+  --color-soft-mist: #F4F7FB;
+  --font-montserrat: var(--font-montserrat), sans-serif;
+  --font-inter: var(--font-inter), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:root {
+  --background: #FFFFFF;
+  --foreground: #0B2A52;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter);
+}
+
+

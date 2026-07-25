@@ -1,0 +1,29 @@
+{
+  "name": "tokyo-institute",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node node_modules/next/dist/bin/next dev",
+    "build": "node node_modules/next/dist/bin/next build",
+    "start": "node node_modules/next/dist/bin/next start",
+    "lint": "npx eslint"
+  },
+  "dependencies": {
+    "@types/nodemailer": "^8.0.1",
+    "lucide-react": "^1.26.0",
+    "next": "^15.1.7",
+    "nodemailer": "^9.0.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^15.1.7",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
