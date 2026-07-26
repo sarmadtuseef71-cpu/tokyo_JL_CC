@@ -36,11 +36,14 @@ export default function StudentForm() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Helper to get formatted WhatsApp phone number from ENV
+  // Helper to get formatted WhatsApp phone number from ENV (Country code format)
   const getWhatsAppNumber = () => {
-    const envNum = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "03366607116";
-    // Strip non-digit characters
-    return envNum.replace(/\D/g, "");
+    const envNum = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "92336607116";
+    let cleaned = envNum.replace(/\D/g, "");
+    if (cleaned.startsWith("0")) {
+      cleaned = "92" + cleaned.slice(1);
+    }
+    return cleaned;
   };
 
   // Form validation helper
