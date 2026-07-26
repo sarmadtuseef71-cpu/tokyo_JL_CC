@@ -21,14 +21,13 @@ export default function StudentForm() {
     preferredTiming: "",
     expectedStartDate: "",
     discoverySource: "",
+    website_url: "", // Honeypot field
   });
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-  const [unconfiguredError, setUnconfiguredError] = useState(false);
-
-  const rawNumber = "923366607116";
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -37,20 +36,79 @@ export default function StudentForm() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  // Helper to get formatted WhatsApp phone number from ENV
+  const getWhatsAppNumber = () => {
+    const envNum = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "03366607116";
+    // Strip non-digit characters
+    return envNum.replace(/\D/g, "");
+  };
+
+  // Form validation helper
+  const validateForm = () => {
+    if (
+      !formData.fullName.trim() ||
+      !formData.age ||
+      !formData.whatsapp.trim() ||
+      !formData.city.trim() ||
+      !formData.educationLevel ||
+      !formData.institution.trim() ||
+      !formData.japaneseLevel ||
+      !formData.mainGoal ||
+      !formData.preferredTiming ||
+      !formData.expectedStartDate ||
+      !formData.discoverySource
+    ) {
+      setErrorMsg("Please fill out all required fields marked with *.");
+      return false;
+    }
+
+    if (formData.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email.trim())) {
+        setErrorMsg("Please enter a valid email address.");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  // Generate WhatsApp pre-filled text link
+  const generateWhatsAppLink = () => {
+    const rawNumber = getWhatsAppNumber();
+    const formattedText = `New Student Application
+
+Name: ${formData.fullName.trim() || "N/A"}
+Age: ${formData.age || "N/A"}
+Gender: ${formData.gender || "N/A"}
+WhatsApp: ${formData.whatsapp.trim() || "N/A"}
+Email: ${formData.email.trim() || "N/A"}
+City: ${formData.city.trim() || "N/A"}
+Education: ${formData.educationLevel || "N/A"}
+Institution: ${formData.institution.trim() || "N/A"}
+Occupation: ${formData.occupation.trim() || "N/A"}
+Japanese Level: ${formData.japaneseLevel || "N/A"}
+Main Goal: ${formData.mainGoal || "N/A"}
+Preferred Timing: ${formData.preferredTiming || "N/A"}
+Expected Start Date: ${formData.expectedStartDate || "N/A"}
+How They Heard About Us: ${formData.discoverySource || "N/A"}`;
+
+    return `https://wa.me/${rawNumber}?text=${encodeURIComponent(formattedText)}`;
+  };
+
+  // Button 1 Handler: Submit Application via SMTP
+  const handleSubmitEmail = async (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.whatsapp || !formData.city || !formData.educationLevel || !formData.institution) {
-      setErrorMsg("Please complete all required fields marked with *.");
-      setUnconfiguredError(false);
+    setErrorMsg("");
+
+    if (!validateForm()) {
       return;
     }
 
-    setErrorMsg("");
-    setUnconfiguredError(false);
     setLoading(true);
 
     try {
-      const res = await fetch("/api/inquiries", {
+      const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -59,40 +117,35 @@ export default function StudentForm() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        setSuccessMsg(
+          data.message ||
+            "Thank you. Your application has been received. Our team will contact you shortly."
+        );
         setSubmitted(true);
       } else {
-        setErrorMsg(data.error || "Failed to deliver inquiry email. Please try again or use WhatsApp.");
-        if (data.unconfigured || res.status === 503) {
-          setUnconfiguredError(true);
-        }
+        setErrorMsg(
+          data.error ||
+            "We could not submit your application by email. Please try again or use WhatsApp instead."
+        );
       }
     } catch {
-      setErrorMsg("Network error trying to submit your form. Please check your internet connection or contact us via WhatsApp.");
+      setErrorMsg(
+        "We could not submit your application by email. Please try again or use WhatsApp instead."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const generateWhatsAppLink = () => {
-    const text = `*New Student Inquiry - Tokyo Institute Sialkot*
-----------------------------------
-*Name:* ${formData.fullName}
-*Age:* ${formData.age || "Not specified"}
-*Gender:* ${formData.gender || "Not specified"}
-*WhatsApp:* ${formData.whatsapp}
-*Email:* ${formData.email || "Not specified"}
-*City:* ${formData.city}
-*Education:* ${formData.educationLevel} (${formData.institution})
-*Occupation:* ${formData.occupation || "Not specified"}
-*Japanese Level:* ${formData.japaneseLevel}
-*Main Goal:* ${formData.mainGoal}
-*Preferred Timing:* ${formData.preferredTiming}
-*Expected Start:* ${formData.expectedStartDate}
-*How Heard:* ${formData.discoverySource}
-----------------------------------
-Physical Class Location: Sialkot Campus`;
+  // Button 2 Handler: Submit Through WhatsApp
+  const handleWhatsAppClick = () => {
+    setErrorMsg("");
+    if (!validateForm()) {
+      return;
+    }
 
-    return `https://wa.me/${rawNumber}?text=${encodeURIComponent(text)}`;
+    const url = generateWhatsAppLink();
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -104,10 +157,10 @@ Physical Class Location: Sialkot Campus`;
               Admissions &amp; Registration
             </span>
             <h2 className="mt-2 font-montserrat text-3xl sm:text-4xl font-extrabold text-tokyo-navy tracking-tight">
-              Student Information Form
+              Student Application Form
             </h2>
             <p className="mt-4 font-inter text-base sm:text-lg text-tokyo-navy/70 leading-relaxed">
-              Please fill out your details below to register your interest for physical classes in Sialkot. Applications are open to students across all cities in Pakistan.
+              Please fill out your details below to register your application for physical classes in Sialkot. Applications are welcome from students across Pakistan.
             </p>
           </div>
         </ScrollReveal>
@@ -116,7 +169,7 @@ Physical Class Location: Sialkot Campus`;
         <div className="mt-8 max-w-4xl mx-auto rounded-xl bg-soft-mist p-4 border border-tokyo-navy/10 flex items-start gap-3">
           <Info className="h-5 w-5 text-tokyo-navy shrink-0 mt-0.5" />
           <p className="font-inter text-xs sm:text-sm text-tokyo-navy/80 leading-relaxed">
-            <strong>Privacy Note:</strong> We do NOT collect CNIC numbers, passport details, bank statements, or academic certificates through this initial form. Classes are conducted physically at our institute on Kachehri Road, Sialkot.
+            <strong>Privacy Note:</strong> We do NOT collect CNIC numbers, passport details, bank statements, or academic certificates on this initial form. Classes are conducted physically at our institute on Kachehri Road, Sialkot.
           </p>
         </div>
 
@@ -127,10 +180,10 @@ Physical Class Location: Sialkot Campus`;
                 <CheckCircle2 className="h-10 w-10" />
               </div>
               <h3 className="font-montserrat font-bold text-2xl text-tokyo-navy">
-                Application Inquiry Submitted!
+                Application Received!
               </h3>
               <p className="font-inter text-base text-tokyo-navy/70 max-w-lg mx-auto">
-                Thank you, <strong>{formData.fullName}</strong>. Your information has been recorded by our administration desk. You can also send a direct copy via WhatsApp for an immediate response.
+                {successMsg}
               </p>
 
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -138,7 +191,7 @@ Physical Class Location: Sialkot Campus`;
                   href={generateWhatsAppLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-japan-red px-8 py-3.5 text-base font-semibold text-white shadow-xs hover:bg-japan-red/90 transition font-inter"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-8 py-3.5 text-base font-semibold text-white shadow-xs hover:bg-emerald-700 transition font-inter"
                 >
                   <WhatsAppIcon className="h-5 w-5" />
                   <span>Send Copy on WhatsApp</span>
@@ -146,41 +199,55 @@ Physical Class Location: Sialkot Campus`;
 
                 <button
                   type="button"
-                  onClick={() => setSubmitted(false)}
+                  onClick={() => {
+                    setSubmitted(false);
+                    setSuccessMsg("");
+                  }}
                   className="w-full sm:w-auto rounded-lg border border-tokyo-navy/20 px-6 py-3.5 text-sm font-semibold text-tokyo-navy hover:bg-soft-mist transition font-inter cursor-pointer"
                 >
-                  Submit Another Form
+                  Submit Another Application
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmitEmail} className="space-y-6">
+              {/* Honeypot anti-spam field */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="website_url">Do not fill this</label>
+                <input
+                  type="text"
+                  id="website_url"
+                  name="website_url"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData.website_url}
+                  onChange={handleChange}
+                />
+              </div>
+
               {errorMsg && (
                 <div className="rounded-xl bg-red-50 p-5 border border-red-200 text-red-900 text-sm font-inter space-y-3">
                   <div className="flex items-start gap-3">
                     <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold text-red-900">Submission Alert</p>
+                      <p className="font-bold text-red-900">Submission Notice</p>
                       <p className="mt-1 leading-relaxed text-red-800">{errorMsg}</p>
                     </div>
                   </div>
 
-                  {unconfiguredError && (
-                    <div className="pt-3 border-t border-red-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <span className="text-xs text-red-700 font-medium">
-                        You can send your details directly via WhatsApp instead:
-                      </span>
-                      <a
-                        href={generateWhatsAppLink()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition"
-                      >
-                        <WhatsAppIcon className="h-4 w-4" />
-                        <span>Send via WhatsApp (0336-6607116)</span>
-                      </a>
-                    </div>
-                  )}
+                  <div className="pt-3 border-t border-red-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <span className="text-xs text-red-700 font-medium">
+                      Or submit your application directly via WhatsApp:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppClick}
+                      className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      <span>Submit Through WhatsApp</span>
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -313,10 +380,10 @@ Physical Class Location: Sialkot Campus`;
                   </select>
                 </div>
 
-                {/* Institution */}
+                {/* School, College, or University */}
                 <div>
                   <label htmlFor="institution" className="block font-inter text-xs font-semibold text-tokyo-navy uppercase tracking-wider mb-2">
-                    School / College / University <span className="text-japan-red">*</span>
+                    School, College, or University <span className="text-japan-red">*</span>
                   </label>
                   <input
                     type="text"
@@ -371,7 +438,7 @@ Physical Class Location: Sialkot Campus`;
                 {/* Main Goal */}
                 <div>
                   <label htmlFor="mainGoal" className="block font-inter text-xs font-semibold text-tokyo-navy uppercase tracking-wider mb-2">
-                    Main Learning Goal <span className="text-japan-red">*</span>
+                    Main Goal <span className="text-japan-red">*</span>
                   </label>
                   <select
                     id="mainGoal"
@@ -382,8 +449,8 @@ Physical Class Location: Sialkot Campus`;
                     className="w-full rounded-lg border border-tokyo-navy/20 px-4 py-3 text-sm text-tokyo-navy focus:border-japan-red focus:ring-1 focus:ring-japan-red focus:outline-none transition bg-white"
                   >
                     <option value="">Select Main Goal</option>
-                    <option value="Study in Japan Higher Education">Study in Japan (Higher Education)</option>
-                    <option value="JLPT Certification Only">JLPT Certification</option>
+                    <option value="Study in Japan (Higher Education)">Study in Japan (Higher Education)</option>
+                    <option value="JLPT Certification Only">JLPT Certification Only</option>
                     <option value="Business & Career Opportunities">Business &amp; Career Opportunities</option>
                     <option value="Cultural Interest & Conversation">Cultural Interest &amp; Conversation</option>
                   </select>
@@ -423,13 +490,13 @@ Physical Class Location: Sialkot Campus`;
                     className="w-full rounded-lg border border-tokyo-navy/20 px-4 py-3 text-sm text-tokyo-navy focus:border-japan-red focus:ring-1 focus:ring-japan-red focus:outline-none transition bg-white"
                   >
                     <option value="">Select Start Preference</option>
-                    <option value="Immediate / Next Available Batch">Immediate / Next Batch</option>
+                    <option value="Immediate / Next Available Batch">Immediate / Next Available Batch</option>
                     <option value="Within 1 Month">Within 1 Month</option>
                     <option value="Within 3 Months">Within 3 Months</option>
                   </select>
                 </div>
 
-                {/* Discovery Source */}
+                {/* How They Heard About Us */}
                 <div>
                   <label htmlFor="discoverySource" className="block font-inter text-xs font-semibold text-tokyo-navy uppercase tracking-wider mb-2">
                     How Did You Hear About Us? <span className="text-japan-red">*</span>
@@ -443,33 +510,45 @@ Physical Class Location: Sialkot Campus`;
                     className="w-full rounded-lg border border-tokyo-navy/20 px-4 py-3 text-sm text-tokyo-navy focus:border-japan-red focus:ring-1 focus:ring-japan-red focus:outline-none transition bg-white"
                   >
                     <option value="">Select Option</option>
-                    <option value="Social Media (Facebook/Instagram/TikTok)">Social Media</option>
-                    <option value="Friend or Family Recommendation">Friend / Family Recommendation</option>
+                    <option value="Social Media (Facebook/Instagram/TikTok)">Social Media (Facebook/Instagram/TikTok)</option>
+                    <option value="Friend or Family Recommendation">Friend or Family Recommendation</option>
                     <option value="Google / Search Engine">Google / Search Engine</option>
-                    <option value="Flyer or Outdoor Banner">Flyer or Banner</option>
+                    <option value="Flyer or Outdoor Banner">Flyer or Outdoor Banner</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
               </div>
 
-              {/* Submit Button */}
-              <div className="pt-4 text-center">
+              {/* Action Buttons: Button 1 (Submit Application) & Button 2 (Submit Through WhatsApp) */}
+              <div className="pt-6 border-t border-soft-mist flex flex-col sm:flex-row items-center justify-center gap-4">
+                {/* Button 1: Submit Application */}
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-japan-red px-10 py-3.5 text-base font-semibold text-white shadow-xs hover:bg-japan-red/90 transition duration-200 font-inter cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-japan-red px-8 py-3.5 text-base font-semibold text-white shadow-xs hover:bg-japan-red/90 transition duration-200 font-inter cursor-pointer disabled:opacity-60"
                 >
                   {loading ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      <span>Sending Application...</span>
+                      <span>Submitting...</span>
                     </>
                   ) : (
                     <>
                       <Send className="h-5 w-5" />
-                      <span>Submit Student Application</span>
+                      <span>Submit Application</span>
                     </>
                   )}
+                </button>
+
+                {/* Button 2: Submit Through WhatsApp */}
+                <button
+                  type="button"
+                  onClick={handleWhatsAppClick}
+                  disabled={loading}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-8 py-3.5 text-base font-semibold text-white shadow-xs hover:bg-emerald-700 transition duration-200 font-inter cursor-pointer disabled:opacity-60"
+                >
+                  <WhatsAppIcon className="h-5 w-5" />
+                  <span>Submit Through WhatsApp</span>
                 </button>
               </div>
             </form>
