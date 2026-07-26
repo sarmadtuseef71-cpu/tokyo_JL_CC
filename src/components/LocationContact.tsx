@@ -4,7 +4,11 @@ import WhatsAppIcon from "./WhatsAppIcon";
 
 export default function LocationContact() {
   const phoneDisplay = "0336-6607116";
-  const rawNumber = "923366607116";
+  const envNum = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "92336607116";
+  let rawNumber = envNum.replace(/\D/g, "");
+  if (rawNumber.startsWith("0")) {
+    rawNumber = "92" + rawNumber.slice(1);
+  }
   const whatsappUrl = `https://wa.me/${rawNumber}?text=${encodeURIComponent("Hello! I would like to inquire about Japanese language courses and study guidance.")}`;
 
   return (
