@@ -36,7 +36,7 @@ export default function StudentForm() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Helper to get formatted WhatsApp phone number from ENV (Country code format)
+  // Helper to get formatted WhatsApp phone number from ENV
   const getWhatsAppNumber = () => {
     const envNum = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "92336607116";
     let cleaned = envNum.replace(/\D/g, "");
@@ -76,27 +76,33 @@ export default function StudentForm() {
     return true;
   };
 
-  // Generate WhatsApp pre-filled text link
+  // Build application message string
+  const buildApplicationMessage = () => {
+    return `
+New Student Application
+
+Name: ${formData.fullName.trim()}
+Age: ${formData.age}
+Gender: ${formData.gender || "Not provided"}
+WhatsApp: ${formData.whatsapp.trim()}
+Email: ${formData.email.trim() || "Not provided"}
+City: ${formData.city.trim()}
+Education: ${formData.educationLevel}
+Institution: ${formData.institution.trim()}
+Occupation: ${formData.occupation.trim() || "Not provided"}
+Japanese Level: ${formData.japaneseLevel}
+Main Goal: ${formData.mainGoal}
+Preferred Timing: ${formData.preferredTiming}
+Expected Start Date: ${formData.expectedStartDate}
+How They Heard About Us: ${formData.discoverySource}
+`.trim();
+  };
+
+  // Generate WhatsApp URL
   const generateWhatsAppLink = () => {
-    const rawNumber = getWhatsAppNumber();
-    const formattedText = `New Student Application
-
-Name: ${formData.fullName.trim() || "N/A"}
-Age: ${formData.age || "N/A"}
-Gender: ${formData.gender || "N/A"}
-WhatsApp: ${formData.whatsapp.trim() || "N/A"}
-Email: ${formData.email.trim() || "N/A"}
-City: ${formData.city.trim() || "N/A"}
-Education: ${formData.educationLevel || "N/A"}
-Institution: ${formData.institution.trim() || "N/A"}
-Occupation: ${formData.occupation.trim() || "N/A"}
-Japanese Level: ${formData.japaneseLevel || "N/A"}
-Main Goal: ${formData.mainGoal || "N/A"}
-Preferred Timing: ${formData.preferredTiming || "N/A"}
-Expected Start Date: ${formData.expectedStartDate || "N/A"}
-How They Heard About Us: ${formData.discoverySource || "N/A"}`;
-
-    return `https://wa.me/${rawNumber}?text=${encodeURIComponent(formattedText)}`;
+    const whatsappNumber = getWhatsAppNumber();
+    const message = buildApplicationMessage();
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   };
 
   // Button 1 Handler: Submit Application via SMTP
@@ -140,15 +146,15 @@ How They Heard About Us: ${formData.discoverySource || "N/A"}`;
     }
   };
 
-  // Button 2 Handler: Submit Through WhatsApp
+  // Action 1: "Submit Through WhatsApp" in the form
   const handleWhatsAppClick = () => {
     setErrorMsg("");
     if (!validateForm()) {
       return;
     }
 
-    const url = generateWhatsAppLink();
-    window.open(url, "_blank", "noopener,noreferrer");
+    const whatsappUrl = generateWhatsAppLink();
+    window.location.href = whatsappUrl;
   };
 
   return (
